@@ -39,7 +39,9 @@ import re
 import shutil
 from datetime import datetime, timezone, date
 from email.utils import format_datetime
+from zoneinfo import ZoneInfo
 
+PUBLICATION_TIMEZONE = ZoneInfo("Asia/Dubai")
 SITE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "https://www.om4biz.com"
 DATA_PATH = os.path.join(SITE_ROOT, "updates", "updates.json")
@@ -109,11 +111,11 @@ FOOTER = """<footer>
 
 def load_entries():
     """Validate every entry (published or not) and return only the
-    published subset: draft is not true, and date <= today (UTC)."""
+    published subset: draft is not true, and date <= today in Dubai."""
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         entries = json.load(f)
     seen = set()
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(PUBLICATION_TIMEZONE).date()
     published = []
     for e in entries:
         missing = [k for k in ("slug", "title", "type", "date", "excerpt", "body_html") if not e.get(k)]
@@ -369,7 +371,7 @@ def escape_xml(s):
 def count_excluded():
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         raw = json.load(f)
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(PUBLICATION_TIMEZONE).date()
     drafts = sum(1 for e in raw if e.get("draft", False))
     future = sum(1 for e in raw if not e.get("draft", False)
                  and datetime.strptime(e["date"], "%Y-%m-%d").date() > today)
