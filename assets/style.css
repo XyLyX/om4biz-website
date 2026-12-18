@@ -298,3 +298,61 @@ section.insights-main{padding-top:24px;}
 .share-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 .share-copied{position:absolute;left:calc(100% + 10px);white-space:nowrap;font-size:0.8rem;color:var(--navy);}
 @media (max-width:860px){section.insights-main{padding-top:16px;}}
+/* Insights: editorial label + long-form analysis components (aa-*) */
+.update-label{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--navy);border:1px solid var(--gold);border-radius:20px;padding:3px 10px;margin:0 0 12px;}
+.update-card .update-label{margin-bottom:10px;}
+.update-body .aa-credit{font-size:0.8rem;opacity:0.7;margin:-22px 0 28px;}
+.update-body .aa-disclosure{border:1px solid var(--gold);border-left:4px solid var(--gold);background:var(--paper-dim);padding:20px 24px;margin:0 0 36px;border-radius:2px;}
+.update-body .aa-disclosure .mono{color:var(--gold);display:block;margin-bottom:8px;font-weight:500;}
+.update-body .aa-disclosure p{margin:0;font-size:0.95rem;}
+.update-body .aa-toc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin:0 0 12px;}
+.update-body .aa-toc .mono{display:block;margin-bottom:10px;color:var(--gold);}
+.update-body .aa-toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px;font-size:0.92rem;}
+.update-body .aa-toc li{margin-bottom:6px;break-inside:avoid;}
+.update-body a{color:var(--navy);text-decoration-color:var(--gold);text-underline-offset:3px;}
+.update-body a:hover{color:var(--gold);}
+.update-body figure.aa-fig{margin:28px 0 36px;}
+.update-body figure.aa-fig figcaption{font-size:0.8rem;opacity:0.72;margin-top:10px;line-height:1.5;}
+.aa-net{background:var(--navy);color:var(--paper);border-radius:2px;padding:28px;}
+.aa-net svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto 22px;}
+.aa-nodes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0;padding:0;list-style:none;}
+.update-body .aa-nodes li{margin:0;background:rgba(247,243,234,0.06);border:1px solid rgba(247,243,234,0.14);border-radius:2px;padding:14px 16px;font-size:0.88rem;line-height:1.55;}
+.aa-nodes li b{display:block;font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem;color:var(--gold-soft);margin-bottom:4px;}
+.aa-nodes li em{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:0.7rem;letter-spacing:0.04em;opacity:0.7;margin-top:8px;}
+.aa-nodes li.aa-hub{grid-column:1/-1;background:rgba(203,164,111,0.14);border-color:rgba(203,164,111,0.5);}
+.aa-airports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;}
+.update-body .aa-airports li{margin:0;border:1px solid var(--line);border-top:3px solid var(--gold);background:#fff8;padding:14px;border-radius:2px;font-size:0.84rem;line-height:1.5;}
+.aa-airports li b{display:block;overflow-wrap:anywhere;font-family:'Fraunces',serif;font-size:1.05rem;font-weight:600;}
+.aa-airports li .mono{display:block;font-size:0.66rem;opacity:0.7;margin:2px 0 8px;}
+.aa-airports li span.aa-name{display:block;font-size:0.76rem;opacity:0.72;margin-bottom:6px;}
+.aa-airports li.aa-flag{border-top-color:var(--navy);}
+.aa-road{list-style:none;margin:8px 0 28px;padding:0;position:relative;}
+.aa-road::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),var(--navy-soft));}
+.update-body .aa-road li{position:relative;padding:0 0 22px 52px;margin:0;}
+.aa-road li::before{content:attr(data-n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold-soft);font-family:'IBM Plex Mono',monospace;font-size:0.8rem;display:flex;align-items:center;justify-content:center;}
+.aa-road li .mono{display:block;color:var(--gold);margin-bottom:2px;}
+.aa-road li b{display:block;font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;margin-bottom:4px;}
+.aa-road li p{margin:0 0 6px;}
+.aa-road li small{display:block;font-size:0.82rem;opacity:0.75;}
+.aa-outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 28px;}
+.aa-outcomes > div{border:1px solid var(--line);padding:18px;border-radius:2px;background:#fff8;font-size:0.9rem;line-height:1.6;}
+.aa-outcomes .mono{display:block;color:var(--gold);margin-bottom:6px;}
+.aa-outcomes b{display:block;font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;margin-bottom:8px;}
+.aa-outcomes p{margin:0 0 8px;}
+.aa-outcomes .aa-fail{border-color:rgba(18,33,61,0.35);background:var(--paper-dim);}
+.update-body .aa-conclusion{font-family:'Fraunces',serif;font-size:1.35rem;line-height:1.45;color:var(--navy);border-left:3px solid var(--gold);padding:4px 0 4px 22px;margin:28px 0;}
+.update-body .aa-sources{font-size:0.88rem;}
+.update-body .aa-sources li{margin-bottom:8px;}
+@media (max-width:860px){
+  .aa-airports{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .aa-airports li b{font-size:0.98rem;overflow-wrap:anywhere;hyphens:auto;}
+  .aa-outcomes{grid-template-columns:1fr;}
+}
+@media (max-width:600px){
+  .aa-net{padding:18px;}
+  .aa-airports{grid-template-columns:1fr;}
+  .aa-nodes{grid-template-columns:1fr;}
+  .update-body .aa-toc ol{columns:1;}
+  .update-body .aa-conclusion{font-size:1.15rem;}
+  .update-body h2{font-size:1.4rem;margin-top:40px;}
+}
