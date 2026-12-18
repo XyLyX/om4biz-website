@@ -58,6 +58,15 @@ full publishable site into `public/` (also gitignored) — open
   add under `updates/<slug>/`, or leave `""`. Don't reference an image
   that doesn't exist.
 - `body_html` — the full article body as plain HTML paragraphs.
+- `category`, `label` — optional. An editorial category shown beside the
+  type (e.g. `Business Strategy & Industry Intelligence`) and a short tag
+  pill (e.g. `Analysis | Developing Story`) on the card and article page.
+- `image_alt` — optional, descriptive alt text for the cover image
+  (defaults to the title).
+- `og_image` — optional, site-relative PNG/JPG for social sharing and the
+  RSS image. Use it when `image` is an SVG, which social networks don't
+  render. Article artwork can live under `assets/insights/<slug>/`, which
+  is published with the site.
 
 ## What NOT to publish here
 

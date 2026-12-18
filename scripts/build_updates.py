@@ -20,6 +20,11 @@ Entry schema (updates/updates.json — array of objects):
     image       optional, site-relative path e.g. "/updates/<slug>/cover.jpg"
                 (must be a real file you've added — leave "" if none)
     body_html   the full article body as HTML (paragraphs, etc.)
+    category    optional, editorial category shown beside the type
+    label       optional, short editorial tag e.g. "Analysis | Developing Story"
+    image_alt   optional, descriptive alt text for the cover image
+    og_image    optional, site-relative PNG/JPG used for social sharing
+                (falls back to image, then the site default)
     draft       optional, boolean, default false. true = never rendered into
                 any output (hub, feed, or its own page) until set back to
                 false. Use this to stage an entry ahead of time.
@@ -200,7 +205,7 @@ def render_hub(entries):
             cards.append(f"""    <div class="update-card reveal">
       {img}
       <div>
-        <span class="mono update-meta">{format_display_date(e["date"])} · {e["type"]}</span>
+        <span class="mono update-meta">{meta_line(e)}</span>{label_html(e)}
         <h3><a href="/insights/{e['slug']}/">{escape_html(e['title'])}</a></h3>
         <p>{escape_html(e['excerpt'])}</p>
         <a class="card-link" href="/insights/{e['slug']}/">Read more →</a>
@@ -230,14 +235,29 @@ def render_hub(entries):
 def render_entry(e):
     canonical = entry_url(e)
     published_rfc = format_datetime(datetime.strptime(e["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc))
-    og_image = e["image"] if e["image"] else f"{BASE_URL}/og-image.png"
+    og_image = e.get("og_image") or e["image"] or f"{BASE_URL}/og-image.png"
     og_image_full = og_image if og_image.startswith("http") else f"{BASE_URL}{og_image}"
     author = e.get("author", "")
     author_role = e.get("author_role", "")
     author_ld = f',"author":{{"@type":"Person","name":{json.dumps(author)},"url":"{BASE_URL}/leadership/"}}' if author else ""
     byline = f'<p class="update-byline">By <strong>{escape_html(author)}</strong></p>' if author else ""
     share = share_html(canonical, e["title"])
-    image_block = f'<img src="{e["image"]}" alt="{escape_html(e["title"])}" style="width:100%;border-radius:2px;margin-bottom:32px;">' if e["image"] else ""
+    image_alt = e.get("image_alt") or e["title"]
+    image_block = f'<img src="{e["image"]}" alt="{escape_html(image_alt)}" style="width:100%;border-radius:2px;margin-bottom:32px;">' if e["image"] else ""
+    extra_meta = ""
+    if e.get("og_image") or e.get("image_alt"):
+        extra_meta += f'\n<meta property="og:image:alt" content="{escape_html(image_alt)}">'
+    if e.get("category"):
+        extra_meta += (f'\n<meta property="article:published_time" content="{e["date"]}">'
+                       f'\n<meta property="article:section" content="{escape_html(e["category"])}">'
+                       f'\n<meta name="twitter:title" content="{escape_html(e["title"])}">'
+                       f'\n<meta name="twitter:description" content="{escape_html(e["excerpt"])}">'
+                       f'\n<meta name="twitter:image" content="{og_image_full}">')
+    ld_extra = ""
+    if e.get("category"):
+        ld_extra += f',"articleSection":{json.dumps(e["category"])}'
+    if e.get("og_image"):
+        ld_extra += f',"image":{json.dumps(og_image_full)}'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -252,13 +272,13 @@ def render_entry(e):
 <meta property="og:image" content="{og_image_full}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{canonical}">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">{extra_meta}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"Article","headline":{json.dumps(e['title'])},"datePublished":"{e['date']}","description":{json.dumps(e['excerpt'])},"url":"{canonical}","publisher":{{"@type":"Organization","name":"OM4Biz Global Services"}}{author_ld}}}
+{{"@context":"https://schema.org","@type":"Article","headline":{json.dumps(e['title'])},"datePublished":"{e['date']}","description":{json.dumps(e['excerpt'])},"url":"{canonical}","publisher":{{"@type":"Organization","name":"OM4Biz Global Services"}}{author_ld}{ld_extra}}}
 </script>
 <script type="application/ld+json">
 {{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Home","item":"{BASE_URL}/"}},{{"@type":"ListItem","position":2,"name":"Insights","item":"{BASE_URL}/insights/"}},{{"@type":"ListItem","position":3,"name":{json.dumps(e['title'])},"item":"{canonical}"}}]}}
@@ -272,7 +292,7 @@ def render_entry(e):
 
 <section class="page-hero insights-hero">
   <div class="wrap">
-    <span class="mono update-meta">{format_display_date(e["date"])} · {e["type"]}</span>
+    <span class="mono update-meta">{meta_line(e)}</span>{label_html(e)}
     <h1>{escape_html(e['title'])}</h1>
     <p class="lead">{escape_html(e['excerpt'])}</p>
     {byline}
@@ -321,8 +341,9 @@ def render_feed(entries):
             f"      <category>{escape_xml(e['type'])}</category>",
             f"      <description>{escape_xml(e['excerpt'])}</description>",
         ]
-        if e["image"]:
-            img_url = e["image"] if e["image"].startswith("http") else f"{BASE_URL}{e['image']}"
+        if e.get("og_image") or e["image"]:
+            img = e.get("og_image") or e["image"]
+            img_url = img if img.startswith("http") else f"{BASE_URL}{img}"
             item.append(f'      <media:content url="{img_url}" medium="image" />')
         item.append("    </item>")
         items.append("\n".join(item))
@@ -353,6 +374,17 @@ def share_html(url, title):
       <a class="share-btn" href="https://wa.me/?text={t}%20{u}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.9-2.99-.2-.31a8.2 8.2 0 1 1 6.87 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.17-.29.19-.53.07-.25-.13-1.05-.39-2-1.23-.73-.66-1.23-1.47-1.38-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.3-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.2 3.7.58.26 1.04.41 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.06-.11-.23-.17-.47-.29z"/></svg></a>
       <button class="share-btn" type="button" data-copy="{url}" aria-label="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a3 3 0 1 1 4.2 4.2l-2 2a1 1 0 1 1-1.4-1.4l2-2a1 1 0 1 0-1.4-1.4l-3.5 3.5a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-3.5 3.5a3 3 0 1 1-4.2-4.2l2-2a1 1 0 0 1 1.4 1.4l-2 2a1 1 0 1 0 1.4 1.4l3.5-3.5a1 1 0 0 1 1.4 0z"/></svg><span class="share-copied" role="status"></span></button>
     </div>"""
+
+
+def meta_line(e):
+    parts = [format_display_date(e["date"]), e["type"]]
+    if e.get("category"):
+        parts.append(escape_html(e["category"]))
+    return " · ".join(parts)
+
+
+def label_html(e):
+    return f' <span class="update-label">{escape_html(e["label"])}</span>' if e.get("label") else ""
 
 
 def format_display_date(iso_date):
